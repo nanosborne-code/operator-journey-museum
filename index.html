@@ -113,17 +113,10 @@ ul{margin:0;padding-left:1.1em}li{margin:0}li+li{margin-top:var(--s2)}
 /* exit */
 .threads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-top:var(--s6)}
 .exit h2.takeaway{font-size:clamp(36px,4.4vw,64px);max-width:28ch}
-.thread{background:var(--wall);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);display:flex;flex-direction:column;transition:border-color .15s}
-.thread:hover,.thread:focus-within{border-color:var(--redt)}
+.thread{background:var(--wall);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5)}
 .thread .num{font:700 var(--t-lead)/1 "Barlow Condensed",sans-serif;color:var(--redt);margin-bottom:var(--s3)}
 .thread h3{font-size:var(--t-title);margin-bottom:var(--s3)}
-.thread p{font-size:15px;color:var(--soft);margin-bottom:var(--s5)}
-.mini{margin-top:auto;padding-top:var(--s4);border-top:1px solid var(--line)}
-.mini svg{display:block;width:100%;height:auto;overflow:visible}
-.mini .dot{cursor:pointer}
-.mini .bands{display:flex;gap:6px;font-size:12px;color:var(--soft);margin-top:var(--s1)}
-.mini .bands span{flex:var(--n) 1 0;padding-left:2px}
-.mini .where{font-size:13px;color:var(--soft);margin-top:var(--s2)}
+.thread p{font-size:15px;color:var(--soft)}
 .note{font-size:13px;color:var(--soft);margin-top:var(--s5)}
 .exit .cta{margin-top:var(--s5)}
 @media(max-width:900px){.hero,.ex{grid-template-columns:minmax(0,1fr)}.hero{gap:var(--s6)}.plinth{position:static}.threads{grid-template-columns:minmax(0,1fr)}.placard{padding:var(--s5)}}
@@ -236,28 +229,13 @@ function entrance(){
   </div>
   <div class="doors">${J.map((g,i)=>`<button class="door" data-go="${g.id}"><img src="${img(g.id,g.id==="during"?3:g.id==="before"?3:2)}" alt=""><h3>${esc(g.label)}</h3><span>${esc(g.title)} · ${g.steps.length} steps</span></button>`).join("")}</div></div>`;
 }
-function miniLine(ids){
-  const W=320,H=56,gap=6,top=10,bot=H-10,all=J.flatMap(g=>g.steps.map(s=>({g,s,id:`${g.id}-${s.n}`})));
-  const unit=(W-gap*(J.length-1))/all.length, y=m=>bot-(m-1)/2*(bot-top);
-  const pts=[];let k=0,bands="";
-  J.forEach((g,gi)=>{const x0=gi*gap+k*unit;bands+=`<rect x="${x0}" y="0" width="${g.steps.length*unit}" height="${H}" rx="6" fill="var(--grey)" opacity=".6"></rect>`;
-    g.steps.forEach((s,i)=>pts.push({x:x0+(i+.5)*unit,y:y(s.mood),id:`${g.id}-${s.n}`,g,s}));k+=g.steps.length});
-  let d=`M${pts[0].x},${pts[0].y}`;for(let i=1;i<pts.length;i++){const p=pts[i-1],q=pts[i],mx=(p.x+q.x)/2;d+=` C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}`}
-  const on=pts.filter(p=>ids.includes(p.id));
-  const dots=pts.map(p=>ids.includes(p.id)
-    ?`<g class="dot" data-go="${p.id}" tabindex="0" role="link" aria-label="Go to ${esc(p.g.label)} step ${p.s.n}: ${esc(p.s.title)}"><circle cx="${p.x}" cy="${p.y}" r="11" fill="transparent"></circle><circle cx="${p.x}" cy="${p.y}" r="5.5" fill="var(--red)" stroke="var(--wall)" stroke-width="2"></circle><title>${esc(p.g.label)} ${p.s.n}: ${esc(p.s.title)}</title></g>`
-    :`<circle cx="${p.x}" cy="${p.y}" r="2.5" fill="var(--soft)" opacity=".6"></circle>`).join("");
-  const where=on.map(p=>`${esc(p.g.label)} ${p.s.n}`).join(" · ");
-  return `<div class="mini"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Shows up at ${on.map(p=>esc(p.g.label+" step "+p.s.n+", "+p.s.title)).join("; ")}">${bands}<path d="${d}" fill="none" stroke="var(--soft)" stroke-width="1.5" opacity=".5"></path>${dots}</svg>
-  <div class="bands">${J.map(g=>`<span style="--n:${g.steps.length}">${esc(g.label)}</span>`).join("")}</div><div class="where">Shows up at ${where}</div></div>`;
-}
 function exitRoom(){
   const T=[
     ["Suggest, don’t take over","Operators want automation that proposes and lets them decide; research found suggesting a fix kept them most aware.",["during-3","during-4","before-5"]],
     ["Hands busy, eyes outside","In a shaking cab, touchscreens fail. Voice and physical controls come first while moving.",["during-2","during-3","during-6"]],
     ["One record, many hands","Plans, progress and handovers live in calls and WhatsApp. The day’s data should flow office → cab → next driver.",["before-5","after-1","after-2"]]];
   return `<div class="inner exit"><div class="cond">Exit hall · ${T.length} threads that run through the day</div><h2 class="takeaway">Operators want a cab that suggests, works hands-free, and remembers the day.</h2>
-  <div class="threads">${T.map(([h,p,l],i)=>`<div class="thread" data-hl="${l.join(" ")}"><div class="num">${String(i+1).padStart(2,"0")}</div><h3>${h}</h3><p>${p}</p>${miniLine(l)}</div>`).join("")}</div>
+  <div class="threads">${T.map(([h,p,l],i)=>`<div class="thread"><div class="num">${String(i+1).padStart(2,"0")}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
   <p class="note">Draft for the team. Quotes are attributed by role only. Mood is hypothetical. Threads are a first synthesis for discussion.</p>
   ${stepNav(rooms.length-1)}</div>`;
 }
@@ -267,7 +245,7 @@ hall.innerHTML=rooms.map(r=>`<section class="room" id="${r.id}" aria-label="${r.
 
 // floor plan (mood path)
 const svg=document.getElementById("floor");
-let cur=0, hl=[];
+let cur=0;
 const pts=[];
 function drawFloor(){
   const W=svg.clientWidth,H=svg.clientHeight; if(!W) return;
@@ -293,7 +271,6 @@ function drawFloor(){
   pts.forEach((p,i)=>{if(p.id===at) return; const dim=!curG||p.g!==curG;
     const f=dim?(p.st==="built"?"var(--soft)":"var(--wall)"):p.st==="built"?"var(--red)":p.st==="concept"?"var(--pink)":"var(--wall)", sk=dim?"var(--soft)":"var(--redt)";
     html+=`<g class="dot" data-go="${p.id}" opacity="${dim?.6:1}"><circle cx="${p.x}" cy="${p.y}" r="12" fill="transparent"></circle><circle cx="${p.x}" cy="${p.y}" r="${small?4:5.5}" fill="${f}" stroke="${sk}" stroke-width="${dim?1.5:2}"></circle><title>${esc(rooms[idx(p.id)].g.label)} ${p.s.n}: ${esc(p.s.title)}</title></g>`});
-  pts.forEach(p=>{if(hl.includes(p.id)) html+=`<circle cx="${p.x}" cy="${p.y}" r="${small?8:11}" fill="none" stroke="var(--redt)" stroke-width="2.5"></circle>`});
   if(ai>=0&&at){
     const p=pts[ai], label=rid.kind==="intro"?"Start here":"You are here";
     const tw=label.length*6.4+20, px=Math.max(0,Math.min(W-tw,p.x-tw/2)), py=bandB-9;
@@ -322,8 +299,7 @@ document.querySelectorAll(".room").forEach(s=>io.observe(s));
 
 document.addEventListener("keydown",e=>{
   if(e.target.closest&&e.target.closest("input,textarea")) return;
-  if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest(".mini [data-go]")){e.preventDefault();go(idx(e.target.closest("[data-go]").dataset.go));return}
-  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(cur+1)}
+  if((e.key==="Enter"||e.key===" ")&&e.target.closest&&e.target.closest("  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(cur+1)}
   else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}
   else if(e.key==="Home"){go(0)} else if(e.key==="End"){go(rooms.length-1)}
 });
@@ -333,10 +309,6 @@ document.addEventListener("click",e=>{
     b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));
     ["q","d"].forEach(x=>{const p=document.getElementById(`ev-${k}-${x}`);if(p)p.hidden=x!==b.dataset.k});}
 });
-const setHl=t=>{const n=t?t.dataset.hl.split(" "):[];if(n.join()!==hl.join()){hl=n;drawFloor()}};
-hall.addEventListener("mouseover",e=>setHl(e.target.closest(".thread")));
-hall.addEventListener("mouseleave",()=>setHl(null));
-hall.addEventListener("focusin",e=>setHl(e.target.closest(".thread")));
 const start=()=>{const h=location.hash.slice(1),i=idx(h);if(i>0){go(i,false);setCur(i)}else setCur(0)};
 window.addEventListener("hashchange",()=>{const i=idx(location.hash.slice(1));if(i>=0&&i!==cur)go(i)});
 start();
