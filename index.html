@@ -166,7 +166,7 @@ function protoCard(g,s){
   const p=s.proto||{status:"open"}, st=p.status||"open";
   let body;
   if(st==="built"){
-    const url=p.path!=null&&BASE?BASE+p.path:"";
+    const url=/^https?:\/\//.test(p.path||"")?p.path:(p.path!=null&&BASE?BASE+p.path:"");
     body=`<h4>${esc(p.name)}</h4><p>${esc(p.what||"")}</p>`+(url?`<a class="cta" href="${esc(url)}" target="_blank" rel="noopener">Try it →</a>`:`<span class="cta" aria-disabled="true">Prototype link coming</span>`);
   }else if(st==="concept"){
     body=`<h4>${esc(p.name||"Prototype direction")}</h4><p>A direction from research, not built yet.</p>`;

@@ -26,7 +26,7 @@ window.JOURNEY = [
       pain:[], touch:["Physical controls","RFID","Face recognition"],
       direction:["Automatically detects the operator","Configures settings to experience level","Adjusts the physical cab to operator preferences (heating, cooling, seat height, music, etc.)"],
       desk:[], quotes:[],
-      proto:{status:"built", name:"Smart Key Welcome", what:"Operator taps their personal key; the cab loads their profile and settings for their experience level.", path:""} },
+      proto:{status:"built", name:"Smart Key Welcome", what:"Operator taps their personal key; the cab loads their profile and settings for their experience level.",path:"https://nanosborne-code.github.io/Valtra/"} },
     { n:4, title:"Starts the vehicle", doing:"Operator starts the vehicle", thinking:"", mood:2.5,
       pain:[], touch:["Touch","Voice","Physical controls"], direction:[], desk:[],
       quotes:[["Pre-spray: check oils, coolant, and leaks; keep the same machine per phase so there’s no system fiddling.","Operator/Supervisor"]],
