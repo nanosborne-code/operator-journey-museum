@@ -36,6 +36,9 @@ button{font:inherit;color:inherit}
 .cap{font-size:13px;color:var(--soft)}.cap span{opacity:.8}
 .brand{font:700 22px/1.1 "Barlow Condensed",sans-serif}
 .brand b{color:var(--redt);margin:0 var(--s1)}
+button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button.brand:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.exitnav{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;margin-top:var(--s6)}.exitnav .stepnav{margin-top:0;width:280px;max-width:100%}.exitnav .cta{margin-top:0}
 .nav{display:flex;gap:var(--s2)}
 .nav button{min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;padding:0 var(--s3)}
 .nav button:hover{border-color:var(--ink)}
@@ -142,7 +145,7 @@ ul{margin:0;padding-left:1.1em}li{margin:0}li+li{margin-top:var(--s2)}
 <body>
 <header class="plan"><div class="inner">
   <div class="planrow">
-    <div class="brand">A day in the cab<span class="sub"> <b>·</b> operator journey</span></div>
+    <button class="brand" data-go="entrance" title="Back to the start">A day in the cab<span class="sub"> <b>·</b> operator journey</span></button>
     <div class="cap">Operator mood across the day <span>(hypothetical)</span></div>
   </div>
   <div class="fig"><svg id="floor" role="img" aria-label="Mood path across the operator's day"></svg></div>
@@ -237,7 +240,7 @@ function exitRoom(){
   return `<div class="inner exit"><div class="cond">Exit hall · ${T.length} threads that run through the day</div><h2 class="takeaway">Operators want a cab that suggests, works hands-free, and remembers the day.</h2>
   <div class="threads">${T.map(([h,p,l],i)=>`<div class="thread"><div class="num">${String(i+1).padStart(2,"0")}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
   <p class="note">Draft for the team. Quotes are attributed by role only. Mood is hypothetical. Threads are a first synthesis for discussion.</p>
-  ${stepNav(rooms.length-1)}</div>`;
+  <div class="exitnav">${stepNav(rooms.length-1)}<button class="cta" data-go="entrance">↺ Back to the start</button></div></div>`;
 }
 const hall=document.getElementById("hall");
 hall.innerHTML=rooms.map(r=>`<section class="room" id="${r.id}" aria-label="${r.kind==="step"?esc(r.g.label+" step "+r.s.n+": "+r.s.title):r.id}">${
