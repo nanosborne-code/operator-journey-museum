@@ -209,7 +209,7 @@ function exitRoom(){
     ["One record, many hands","Plans, progress and handovers live in calls and WhatsApp. The day’s data should flow office → cab → next driver.",["before-5","after-1","after-2"]]];
   return `<div class="inner exit"><div class="cond">Exit hall · ${T.length} threads that run through the day</div><h2 class="takeaway">Operators want a cab that suggests, works hands-free, and remembers the day.</h2>
   <div class="threads">${T.map(([h,p,l],i)=>`<div class="thread"><div class="num">${String(i+1).padStart(2,"0")}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
-  <p class="note">Draft for the team. Quotes are attributed by role only. Mood is hypothetical. Threads are a first synthesis for discussion.</p>
+  <p class="note">Quotes are attributed by role only. Mood is hypothetical.</p>
   <div class="exitnav">${stepNav(rooms.length-1)}<button class="cta" data-go="entrance">↺ Back to the start</button></div></div>`;
 }
 const hall=document.getElementById("hall");
