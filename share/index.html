@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Day in the Cab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:ital,wght@0,400;0,500;0,600;1,400&display=swap">
+<style>
+/* VOICE: a quiet gallery walk; the operator's day told one room at a time, evidence on the wall placards.
+   IDEA: an exhibition corridor. Each journey step is an exhibit: the moving illustration on a plinth, a wall label beside it.
+   PICTURE: the animated step illustration, large, plus the mood line drawn as the floor path you walk along.
+   COLOUR and TYPE: gallery white walls, black plinth bands, Valtra red for the path and labels; Barlow Condensed headings like the map, Inter text.
+   LAYOUT: sticky floor plan on top; a horizontal snap corridor below, entrance, three galleries with intro rooms, exit hall. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f5f3,#121212);--wall:light-dark(#ffffff,#1c1c1c);--ink:light-dark(#111111,#f2f1ef);
+  --soft:light-dark(#5f5c58,#b3afa9);--line:light-dark(#e2e0dc,#2f2e2c);--red:#d22d35;--redt:light-dark(#c4262e,#ef5a61);
+  --pink:light-dark(#fbe3e4,#3a1d1f);--grey:light-dark(#efeeec,#262524);--band:#111111;
+  /* type scale: display / title / heading / lead / body / small */
+  --t-display:clamp(48px,6.2vw,84px);--t-title:clamp(32px,3.1vw,44px);--t-head:24px;--t-lead:18px;--t-body:16px;--t-small:14px;
+  /* spacing: 4-point scale */
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--r:16px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:var(--t-body)/1.55 Inter,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+h1,h2,h3,h4{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.005em}
+p{margin:0}
+.cond{font:600 var(--t-small)/1.3 Inter,system-ui,sans-serif;color:var(--redt)}
+.lead{font-size:var(--t-lead);line-height:1.55;color:var(--soft);max-width:62ch}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--redt);outline-offset:2px}
+/* floor plan */
+.plan{position:sticky;top:0;z-index:5;background:var(--wall);border-bottom:1px solid var(--line);padding:var(--s4) max(4vw,var(--s4)) var(--s3)}
+.planrow{display:flex;align-items:baseline;justify-content:space-between;gap:var(--s4);flex-wrap:wrap}
+.cap{font-size:13px;color:var(--soft)}.cap span{opacity:.8}
+.brand{font:700 22px/1.1 "Barlow Condensed",sans-serif}
+.brand b{color:var(--redt);margin:0 var(--s1)}
+button.brand{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+button.brand:hover{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.exitnav{display:flex;align-items:center;gap:var(--s4);flex-wrap:wrap;margin-top:var(--s6)}.exitnav .stepnav{margin-top:0;width:136px}.exitnav .sn{grid-template-columns:1fr}.exitnav .sn>span{display:none}.exitnav .cta{margin-top:0}
+.nav{display:flex;gap:var(--s2)}
+.nav button{min-width:44px;min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:10px;cursor:pointer;padding:0 var(--s3)}
+.nav button:hover{border-color:var(--ink)}
+
+.fig{position:relative;height:96px;margin-top:var(--s3)}
+.pulse{transform-box:fill-box;transform-origin:center;animation:pulse 1.6s ease-out infinite}
+@keyframes pulse{0%{transform:scale(.6);opacity:.45}100%{transform:scale(1.6);opacity:0}}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig .dot{cursor:pointer}
+/* corridor */
+.hall{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:thin}
+.room{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:var(--s6) max(4vw,var(--s4)) var(--s7)}
+.inner{max-width:1240px;margin:0 auto}
+/* entrance */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:var(--s7);align-items:center;padding-top:var(--s5)}
+.hero h1{font-size:var(--t-display);margin-bottom:var(--s4)}
+.hero .cta{margin-top:var(--s5)}
+.doors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s3)}
+.door{background:var(--wall);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s3) var(--s4);cursor:pointer;text-align:left;display:flex;flex-direction:column;gap:var(--s1)}
+.door:hover{border-color:var(--ink)}
+.door img{width:100%;border-radius:10px;background:#fcfcfc;margin-bottom:var(--s2)}
+.door h3{font-size:var(--t-head)}.door span{font-size:var(--t-small);color:var(--soft);line-height:1.4}
+.cta{display:inline-flex;align-items:center;gap:var(--s2);background:var(--red);color:#fff;border:0;border-radius:10px;padding:var(--s3) var(--s4);min-height:44px;cursor:pointer;font-weight:600;text-decoration:none}
+.cta.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.keys{font-size:var(--t-small);color:var(--soft);margin-top:var(--s4)}
+kbd{border:1px solid var(--line);border-radius:5px;padding:0 6px;font:13px Inter,sans-serif;background:var(--wall)}
+.legend{display:flex;gap:var(--s4);flex-wrap:wrap;font-size:var(--t-small);color:var(--soft);margin-top:var(--s5);padding-top:var(--s4);border-top:1px solid var(--line)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:var(--s2)}
+/* gallery intro */
+.gintro h2,.exit h2{font-size:var(--t-display);margin:var(--s2) 0 var(--s4)}
+.strip{display:grid;grid-template-columns:repeat(var(--n,6),minmax(0,1fr));gap:var(--s3);margin-top:var(--s6)}
+.strip button{background:var(--wall);border:1px solid var(--line);border-radius:12px;padding:var(--s2) var(--s2) var(--s3);cursor:pointer;text-align:left}
+.strip button:hover{border-color:var(--ink)}
+.strip img{width:100%;background:#fff;border-radius:8px;display:block;margin-bottom:var(--s2)}
+.strip small{display:block;font-size:13px;color:var(--soft);line-height:1.35;padding:0 var(--s1)}
+.strip b{color:var(--ink);font-weight:600}
+/* exhibit */
+.ex{display:grid;grid-template-columns:minmax(0,4.5fr) minmax(0,7.5fr);gap:var(--s6);align-items:start}
+.plinth{position:sticky;top:0;display:flex;flex-direction:column}
+.art{background:#fcfcfc;border-radius:var(--r) var(--r) 0 0;border:1px solid var(--line);border-bottom:0;padding:var(--s3)}
+.art img{width:100%;max-width:520px;margin:0 auto;display:block}
+.band{background:var(--band);color:#fff;border-radius:0 0 var(--r) var(--r);padding:var(--s4) var(--s5) var(--s5)}
+.band .cond{color:#ef5a61;margin-bottom:var(--s2)}
+.band h2{font-size:var(--t-title);color:#fff}
+.quote{font-size:22px;font-style:italic;line-height:1.35;margin-top:var(--s5)}
+.quote.none{font-style:normal;color:var(--soft);font-size:var(--t-body)}
+.mood{display:flex;align-items:center;gap:var(--s2);font-size:var(--t-small);color:var(--soft);margin-top:var(--s4)}
+.mood .bar{width:112px;height:6px;border-radius:3px;background:var(--grey);position:relative}
+.mood .bar i{position:absolute;inset:0 auto 0 0;background:var(--red);border-radius:3px}
+.meta{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s4)}
+.chip{background:var(--grey);border-radius:999px;padding:var(--s1) var(--s3);font-size:13px;font-weight:500}
+.placard{background:var(--wall);border:1px solid var(--line);border-radius:var(--r);padding:var(--s6)}
+.placard h3{font-size:var(--t-head);margin-bottom:var(--s3)}
+.sec+.sec{border-top:1px solid var(--line);margin-top:var(--s5);padding-top:var(--s5)}
+.doing{font-size:var(--t-lead);line-height:1.5}
+ul{margin:0;padding-left:1.1em}li{margin:0}li+li{margin-top:var(--s2)}
+.pain,.dir{border-radius:12px;padding:var(--s4) var(--s5)}
+.pain{background:var(--grey)}.dir{background:var(--pink)}
+.tabs{display:flex;gap:var(--s2);margin-bottom:var(--s4);flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:transparent;border-radius:999px;padding:var(--s1) var(--s4);min-height:36px;cursor:pointer;font-size:var(--t-small);font-weight:500}
+.tabs button[aria-selected=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.ev{max-height:340px;overflow:auto;padding-right:var(--s2)}
+.ev blockquote{margin:0;padding-left:var(--s4);border-left:3px solid var(--red)}
+.ev blockquote+blockquote{margin-top:var(--s4)}
+.ev cite{display:block;font-style:normal;font-size:13px;color:var(--soft);margin-top:var(--s1)}
+.ev li{font-size:15px}
+.empty{color:var(--soft)}
+.proto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:var(--s4);align-items:start;border-radius:12px;padding:var(--s4) var(--s5);border:1px solid var(--line)}
+.proto .tag{font-size:12px;font-weight:600;border-radius:999px;padding:2px 10px;white-space:nowrap;margin-top:2px}
+.built .tag{background:var(--red);color:#fff}.concept .tag{background:var(--pink);color:var(--redt)}.open .tag{background:var(--grey);color:var(--soft)}
+.proto h4{font-size:20px}.proto p{margin:var(--s1) 0 var(--s3);font-size:15px;color:var(--soft)}
+.proto p:last-child{margin-bottom:0}
+.proto .cta{padding:var(--s2) var(--s4)}
+.proto .cta[aria-disabled=true]{background:var(--grey);color:var(--soft);cursor:default}
+/* exit */
+.threads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--s4);margin-top:var(--s6)}
+.exit h2.takeaway{font-size:clamp(36px,4.4vw,64px);max-width:28ch}
+.thread{background:var(--wall);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5)}
+.thread .num{font:700 var(--t-lead)/1 "Barlow Condensed",sans-serif;color:var(--redt);margin-bottom:var(--s3)}
+.thread h3{font-size:var(--t-title);margin-bottom:var(--s3)}
+.thread p{font-size:15px;color:var(--soft)}
+.note{font-size:13px;color:var(--soft);margin-top:var(--s5)}
+.exit .cta{margin-top:var(--s5)}
+@media(max-width:900px){.hero,.ex{grid-template-columns:minmax(0,1fr)}.hero{gap:var(--s6)}.plinth{position:static}.threads{grid-template-columns:minmax(0,1fr)}.placard{padding:var(--s5)}}
+@media(max-width:600px){:root{--t-head:22px}.room{padding:var(--s5) var(--s4) var(--s6)}.doors{grid-template-columns:minmax(0,1fr)}.fig{height:84px}.cap{display:none}.ev{max-height:none}.pain,.dir,.proto{padding:var(--s3) var(--s4)}}
+.sw{display:none}
+@media(hover:none) and (pointer:coarse){.kb{display:none}.sw{display:inline}}
+@media(max-width:600px){.planrow{flex-wrap:nowrap;gap:var(--s2)}.brand .sub{display:none}.brand{font-size:19px}.nav button{min-height:40px;min-width:44px}
+  .strip{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:var(--s5)}.gintro h2,.exit h2{margin-bottom:var(--s3)}
+  .hero{padding-top:0}.quote{font-size:20px}.band{padding:var(--s3) var(--s4) var(--s4)}.placard{padding:var(--s4)}.sec+.sec{margin-top:var(--s4);padding-top:var(--s4)}}
+.stepnav{margin-top:var(--s4)}
+.sn{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s2)}
+.snb{display:flex;align-items:center;justify-content:center;height:52px;background:var(--wall);border:1px solid var(--line);border-radius:12px;cursor:pointer;font-size:22px;line-height:1}
+.snb:hover{border-color:var(--ink)}
+.snb.next{background:var(--wall);border:1.5px solid var(--ink);color:var(--ink)}
+.snb.next:hover{background:var(--grey)}
+.gintro .stepnav,.exit .stepnav{max-width:280px;margin-top:var(--s6)}
+.fig .hit{cursor:pointer}
+.fig .hit:hover rect{fill:var(--ink);opacity:.06}
+.fig .glabel{cursor:pointer}
+@media(prefers-reduced-motion:reduce){.hall{scroll-behavior:auto}.pulse{animation:none}}
+</style>
+</head>
+<body>
+<header class="plan"><div class="inner">
+  <div class="planrow">
+    <button class="brand" data-go="entrance" title="Back to the start">A day in the cab<span class="sub"> <b>·</b> operator journey</span></button>
+    <div class="cap">Operator mood across the day <span>(hypothetical)</span></div>
+  </div>
+  <div class="fig"><svg id="floor" role="img" aria-label="Mood path across the operator's day"></svg></div>
+</div></header>
+<main class="hall" id="hall" tabindex="0" aria-label="Exhibition corridor"></main>
+<script src="../data.js"></script>
+<script>
+{
+const J=window.JOURNEY, BASE=window.PROTOTYPE_BASE||"";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const img=(g,s)=>`../steps/${g}-${s}.gif`;
+const moodWord=m=>m>=3?"High":m>=2.5?"Good":m>=2?"Neutral":m>=1.5?"Low":"Very low";
+const ST={built:"Prototype",concept:"Concept",open:"Open room"};
+// rooms list
+const rooms=[{id:"entrance",kind:"entrance"}];
+J.forEach((g,gi)=>{rooms.push({id:g.id,kind:"intro",g,gi});g.steps.forEach(s=>rooms.push({id:`${g.id}-${s.n}`,kind:"step",g,gi,s}))});
+rooms.push({id:"exit",kind:"exit"});
+const idx=id=>rooms.findIndex(r=>r.id===id);
+
+function protoCard(g,s){
+  const p=s.proto||{status:"open"}, st=p.status||"open";
+  let body;
+  if(st==="built"){
+    const url=/^https?:\/\//.test(p.path||"")?p.path:(p.path!=null&&BASE?BASE+p.path:"");
+    body=`<h4>${esc(p.name)}</h4><p>${esc(p.what||"")}</p>`+"";
+  }else if(st==="concept"){
+    body=`<h4>${esc(p.name||"Prototype direction")}</h4><p>A direction from research, not built yet.</p>`;
+  }else{
+    body=`<h4>Nothing designed here yet</h4><p>${esc(p.note||"An open room: a moment we mapped but haven’t designed for.")}</p>`;
+  }
+  return `<div class="proto ${st}"><span class="tag">${ST[st]}</span><div>${body}</div></div>`;
+}
+function evidence(s,key){
+  const hasD=s.desk.length,hasQ=s.quotes.length;
+  if(!hasD&&!hasQ) return `<p class="empty">No research linked to this step yet.</p>`;
+  const first=hasQ?"q":"d";
+  const tab=(k,l,n,on)=>n?`<button role="tab" aria-selected="${on}" data-k="${k}" data-ev="${key}">${l} (${n})</button>`:"";
+  const q=s.quotes.map(([t,r])=>`<blockquote>“${esc(t)}”<cite>— ${esc(r)}</cite></blockquote>`).join("");
+  const d=`<ul>${s.desk.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`;
+  return `<div class="tabs" role="tablist">${tab("q","What people told us",hasQ,first==="q")}${tab("d","Desk research",hasD,first==="d")}</div>
+  <div class="ev" id="ev-${key}-q" ${first==="q"?"":"hidden"}>${q}</div><div class="ev" id="ev-${key}-d" ${first==="d"?"":"hidden"}>${d}</div>`;
+}
+function roomName(r){return r.kind==="step"?`${r.s.n} · ${r.s.title}`:r.kind==="intro"?`${r.g.label} gallery`:r.kind==="exit"?"Exit hall":"Entrance"}
+function stepNav(i){
+  const p=rooms[i-1],n=rooms[i+1];
+  const b=(r,cls,ar,lab)=>r?`<button class="snb ${cls}" data-go="${r.id}" aria-label="${lab}: ${esc(roomName(r))}" title="${lab}: ${esc(roomName(r))}">${ar}</button>`:`<span></span>`;
+  return `<nav class="stepnav" aria-label="Move between rooms"><div class="sn">${b(p,"prev","←","Previous")}${b(n,"next","→","Next")}</div></nav>`;
+}
+function stepRoom(r){
+  const {g,s}=r, key=r.id;
+  const chips=s.touch.map(t=>`<span class="chip">${esc(t)}</span>`).join("");
+  return `<div class="ex">
+  <div class="plinth">
+    <div class="art"><img src="${img(g.id,s.n)}" alt="Illustration: ${esc(s.title)}"></div>
+    <div class="band"><div class="cond">${esc(g.label)} · Step ${s.n} of ${g.steps.length}</div><h2>${esc(s.title)}</h2></div>
+    ${stepNav(idx(key))}
+    ${s.thinking?`<p class="quote">“${esc(s.thinking)}”</p>`:`<p class="quote none">No thought captured for this moment.</p>`}
+    <div class="mood">Mood <span class="bar"><i style="width:${(s.mood-1)/2*100}%"></i></span> ${moodWord(s.mood)} <span>(hypothetical)</span></div>
+    ${chips?`<div class="meta" aria-label="Touchpoints and modality">${chips}</div>`:""}
+  </div>
+  <div class="placard">
+    <div class="sec"><h3>What happens</h3><p class="doing">${esc(s.doing)}</p></div>
+    ${s.pain.length?`<div class="sec"><h3>Pain points</h3><div class="pain"><ul>${s.pain.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+    <div class="sec"><h3>Evidence</h3>${evidence(s,key)}</div>
+    ${s.direction.length?`<div class="sec"><h3>Prototype direction</h3><div class="dir"><ul>${s.direction.map(x=>`<li>${esc(x)}</li>`).join("")}</ul></div></div>`:""}
+    <div class="sec"><h3>On display</h3>${protoCard(g,s)}</div>
+  </div></div>`;
+}
+function introRoom(r){
+  const g=r.g, n=g.steps.length;
+  return `<div class="inner gintro"><div class="cond">Gallery ${r.gi+1} of 3</div><h2>${esc(g.label)}: ${esc(g.title)}</h2>
+  <p class="lead">${esc(g.intro)}</p>
+  <div class="strip" style="--n:${n}">${g.steps.map(s=>`<button data-go="${g.id}-${s.n}"><img src="${img(g.id,s.n)}" alt=""><small><b>${s.n}</b> · ${esc(s.title)}</small></button>`).join("")}</div>
+  <p class="keys"><span class="kb">Walk through with <kbd>←</kbd> <kbd>→</kbd> or click a step.</span><span class="sw">Swipe to walk through, or tap a step.</span></p>${stepNav(idx(g.id))}</div>`;
+}
+function entrance(){
+  const count=st=>J.flatMap(g=>g.steps).filter(s=>(s.proto||{}).status===st).length;
+  return `<div class="inner hero"><div>
+    <h1>A day in the cab</h1>
+    <p class="lead">Walk through one operator’s day, from arriving at the farm to heading home. Each room shows the moment, what our research found there, and the prototype we built for it, or the gap still open.</p>
+    <button class="cta" data-go="before">Start the tour →</button>
+    <p class="keys"><span class="kb">Use <kbd>←</kbd> <kbd>→</kbd></span><span class="sw">Swipe left or right</span> to move between rooms. The red line above is the operator’s mood across the day; tap any point to jump there.</p>
+    <div class="legend"><span><i style="background:var(--red)"></i>${count("built")} rooms with a prototype</span><span><i style="background:var(--pink);border:1px solid var(--redt)"></i>${count("concept")} concepts</span><span><i style="background:var(--grey);border:1px solid var(--soft)"></i>${count("open")} open rooms</span></div>
+  </div>
+  <div class="doors">${J.map((g,i)=>`<button class="door" data-go="${g.id}"><img src="${img(g.id,g.id==="during"?3:g.id==="before"?3:2)}" alt=""><h3>${esc(g.label)}</h3><span>${esc(g.title)} · ${g.steps.length} steps</span></button>`).join("")}</div></div>`;
+}
+function exitRoom(){
+  const T=[
+    ["Suggest, don’t take over","Operators want automation that proposes and lets them decide; research found suggesting a fix kept them most aware.",["during-3","during-4","before-5"]],
+    ["Hands busy, eyes outside","In a shaking cab, touchscreens fail. Voice and physical controls come first while moving.",["during-2","during-3","during-6"]],
+    ["One record, many hands","Plans, progress and handovers live in calls and WhatsApp. The day’s data should flow office → cab → next driver.",["before-5","after-1","after-2"]]];
+  return `<div class="inner exit"><div class="cond">Exit hall · ${T.length} threads that run through the day</div><h2 class="takeaway">Operators want a cab that suggests, works hands-free, and remembers the day.</h2>
+  <div class="threads">${T.map(([h,p,l],i)=>`<div class="thread"><div class="num">${String(i+1).padStart(2,"0")}</div><h3>${h}</h3><p>${p}</p></div>`).join("")}</div>
+  <p class="note">Draft for the team. Quotes are attributed by role only. Mood is hypothetical. Threads are a first synthesis for discussion.</p>
+  <div class="exitnav">${stepNav(rooms.length-1)}<button class="cta" data-go="entrance">↺ Back to the start</button></div></div>`;
+}
+const hall=document.getElementById("hall");
+hall.innerHTML=rooms.map(r=>`<section class="room" id="${r.id}" aria-label="${r.kind==="step"?esc(r.g.label+" step "+r.s.n+": "+r.s.title):r.id}">${
+  r.kind==="entrance"?entrance():r.kind==="intro"?introRoom(r):r.kind==="exit"?exitRoom():`<div class="inner">${stepRoom(r)}</div>`}</section>`).join("");
+
+// floor plan (mood path)
+const svg=document.getElementById("floor");
+let cur=0;
+const pts=[];
+function drawFloor(){
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W) return;
+  const small=W<560, padL=0, padR=0, bandB=H-12, top=small?22:38, bot=bandB-(small?14:16);
+  const steps=J.flatMap((g,gi)=>g.steps.map(s=>({g,gi,s})));
+  const gap=small?8:16, usable=W-padL-padR-gap*2, unit=usable/steps.length;
+  const rid=rooms[cur], at=rid.kind==="step"?rid.id:rid.kind==="intro"?`${rid.g.id}-1`:null;
+  const curG=rid.g?rid.g.id:null;
+  pts.length=0; let html="";
+  const y=m=>bot-(m-1)/2*(bot-top);
+  J.forEach((g,gi)=>{
+    const before=J.slice(0,gi).reduce((a,x)=>a+x.steps.length,0);
+    const x0=padL+gi*gap+before*unit, x1=x0+g.steps.length*unit, on=g.id===curG;
+    html+=`<rect x="${x0}" y="0" width="${x1-x0}" height="${bandB}" rx="12" fill="${on?"var(--pink)":"var(--grey)"}" opacity="${on?1:.6}"></rect>`;
+    if(!small) html+=`<g class="glabel" data-go="${g.id}"><rect x="${x0}" y="0" width="72" height="24" fill="transparent"></rect><text x="${x0+12}" y="17" font-size="12" font-weight="${on?700:500}" fill="${on?"var(--redt)":"var(--soft)"}" text-decoration="underline">${esc(g.label)}</text><title>Go to the ${esc(g.label)} gallery</title></g>`;
+    g.steps.forEach((s,i)=>{html+=`<g class="hit" data-go="${g.id}-${s.n}"><rect x="${x0+i*unit}" y="${small?0:24}" width="${unit}" height="${bandB-(small?0:24)}" rx="6" fill="transparent"></rect><title>${esc(g.label)} ${s.n}: ${esc(s.title)}</title></g>`});
+    g.steps.forEach((s,i)=>pts.push({x:x0+(i+.5)*unit,y:y(s.mood),id:`${g.id}-${s.n}`,st:(s.proto||{}).status,g:g.id,s}));
+  });
+  const curve=a=>{let d=`M${a[0].x},${a[0].y}`;for(let i=1;i<a.length;i++){const p=a[i-1],q=a[i],mx=(p.x+q.x)/2;d+=` C${mx},${p.y} ${mx},${q.y} ${q.x},${q.y}`}return d};
+  html+=`<path d="${curve(pts)}" fill="none" stroke="var(--soft)" stroke-width="1.5" opacity=".55"></path>`;
+  const ai=at?pts.findIndex(p=>p.id===at):(rid.kind==="exit"?pts.length-1:-1);
+  if(ai>0) html+=`<path d="${curve(pts.slice(0,ai+1))}" fill="none" stroke="var(--redt)" stroke-width="3.5" stroke-linecap="round"></path>`;
+  pts.forEach((p,i)=>{if(p.id===at) return; const dim=!curG||p.g!==curG;
+    const f=dim?(p.st==="built"?"var(--soft)":"var(--wall)"):p.st==="built"?"var(--red)":p.st==="concept"?"var(--pink)":"var(--wall)", sk=dim?"var(--soft)":"var(--redt)";
+    html+=`<g class="dot" data-go="${p.id}" opacity="${dim?.6:1}"><circle cx="${p.x}" cy="${p.y}" r="12" fill="transparent"></circle><circle cx="${p.x}" cy="${p.y}" r="${small?4:5.5}" fill="${f}" stroke="${sk}" stroke-width="${dim?1.5:2}"></circle><title>${esc(rooms[idx(p.id)].g.label)} ${p.s.n}: ${esc(p.s.title)}</title></g>`});
+  if(ai>=0&&at){
+    const p=pts[ai], label=rid.kind==="intro"?"Start here":"You are here";
+    const tw=label.length*6.4+20, px=Math.max(0,Math.min(W-tw,p.x-tw/2)), py=bandB-9;
+    html+=`<line x1="${p.x}" y1="${p.y}" x2="${p.x}" y2="${py}" stroke="var(--soft)" stroke-width="1" stroke-dasharray="2 3"></line>`;
+    html+=`<circle class="pulse" cx="${p.x}" cy="${p.y}" r="16" fill="var(--red)" opacity=".25"></circle>`;
+    html+=`<g class="dot" data-go="${p.id}"><circle cx="${p.x}" cy="${p.y}" r="${small?8:10}" fill="var(--ink)" stroke="var(--wall)" stroke-width="3"></circle><circle cx="${p.x}" cy="${p.y}" r="${small?3:4}" fill="var(--red)"></circle></g>`;
+    html+=`<rect x="${px}" y="${py}" width="${tw}" height="18" rx="9" fill="var(--wall)" stroke="var(--line)"></rect><text x="${px+tw/2}" y="${py+12.5}" text-anchor="middle" font-size="11" font-weight="500" fill="var(--soft)">${label}</text>`;
+  }
+  svg.innerHTML=html;
+}
+const ro=new ResizeObserver(drawFloor); ro.observe(svg);
+
+function go(i,smooth=true){
+  i=Math.max(0,Math.min(rooms.length-1,i));
+  const el=document.getElementById(rooms[i].id);
+  hall.scrollTo({left:el.offsetLeft-hall.offsetLeft,behavior:smooth?"smooth":"instant"});
+}
+function setCur(i){
+  if(i===cur&&svg.innerHTML) return;
+  cur=i; const r=rooms[i];
+  drawFloor();
+  try{ if(location.hash!=="#"+r.id) history.replaceState(null,"","#"+r.id) }catch(e){}
+}
+const io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6) setCur(idx(e.target.id))})},{root:hall,threshold:[.6]});
+document.querySelectorAll(".room").forEach(s=>io.observe(s));
+
+document.addEventListener("keydown",e=>{
+  if(e.target.closest&&e.target.closest("input,textarea")) return;
+  if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();go(cur+1)}
+  else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();go(cur-1)}
+  else if(e.key==="Home"){go(0)} else if(e.key==="End"){go(rooms.length-1)}
+});
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-go]"); if(t){go(idx(t.dataset.go));return}
+  const b=e.target.closest("[data-ev]"); if(b){const k=b.dataset.ev;
+    b.parentElement.querySelectorAll("button").forEach(x=>x.setAttribute("aria-selected",x===b));
+    ["q","d"].forEach(x=>{const p=document.getElementById(`ev-${k}-${x}`);if(p)p.hidden=x!==b.dataset.k});}
+});
+const start=()=>{const h=location.hash.slice(1),i=idx(h);if(i>0){go(i,false);setCur(i)}else setCur(0)};
+window.addEventListener("hashchange",()=>{const i=idx(location.hash.slice(1));if(i>=0&&i!==cur)go(i)});
+start();
+}
+</script>
+</body>
+</html>
